@@ -117,7 +117,7 @@ end
 
 fun stratified-sample-rectangles(sample-size):
   sample = map(
-    random-rows(_, sample-size), 
+    random-rows(_, 1), 
     [list:strata-1,strata-2,strata-3,strata-4,strata-5])
   fold(lam(x,y): x.stack(y) end, strata-1.empty(), sample)
 end
