@@ -208,3 +208,31 @@ fun bar-chart-from-freq(summary, lbl) block:
   Core.bar-chart-raw(color-table, "value", "frequency", lbl)
 end
 
+########################################################################
+
+
+simple-lr-plot :: (t :: Table, xs :: String, ys :: String, fn) -> Image
+fun simple-lr-plot(t, xs, ys) block:
+  check-integrity(t, [list: xs, ys])
+  if not(is-number(t.column(xs).get(0)) and is-number(t.column(ys).get(0))):
+    raise(Err.message-exception("Cannot make an lr-plot, because the 'xs' and 'ys' columns must both contain numeric data"))
+  else:
+    scatter = from-list.scatter-plot(
+      ensure-numbers(t.column(xs)),
+      ensure-numbers(t.column(ys)))
+    padding = (Math.max(t.column(ys)) - Math.min(t.column(ys))) / 100
+    fn
+    fn-plot = from-list.function-plot(fn)
+    # wrap the xs in a list, and fn in a row-consuming fn
+    s-num = regression-model-S(t, [list: xs], ys, {(r): fn(r[xs])})
+    r-sqr-num = Stats.r-squared(t.column(xs), t.column(ys), fn)
+    chart = render-charts([list: scatter, fn-plot]).width(600).height(400)
+      .title(make-lr-title(fn, r-sqr-num, s-num))
+      .x-axis(xs)
+      .y-axis(ys)
+      .y-min(Math.min(t.column(ys)) - padding)
+    img = display-chart(chart)
+    title = make-title([list:"", ys, "vs.", xs])
+    above(title, add-margin(img))
+  end
+end
