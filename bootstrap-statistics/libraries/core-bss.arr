@@ -36,6 +36,13 @@ import lists  as L
 provide from T: * end
 provide from L: * hiding(filter, range, sort, length), type *, data * end
 
+
+import math as Math
+import statistics as Stats
+include tables
+include charts
+
+
 col-sort    = Core.sort
 col-filter  = Core.filter
 col-mean    = Core.mean
@@ -210,29 +217,20 @@ end
 
 ########################################################################
 
+scatter-lr-plot :: (xs :: List, ys :: List, fn:: (Number -> Number)) -> Image
 
-simple-lr-plot :: (t :: Table, xs :: String, ys :: String, fn) -> Image
-fun simple-lr-plot(t, xs, ys) block:
-  check-integrity(t, [list: xs, ys])
-  if not(is-number(t.column(xs).get(0)) and is-number(t.column(ys).get(0))):
-    raise(Err.message-exception("Cannot make an lr-plot, because the 'xs' and 'ys' columns must both contain numeric data"))
-  else:
-    scatter = from-list.scatter-plot(
-      ensure-numbers(t.column(xs)),
-      ensure-numbers(t.column(ys)))
-    padding = (Math.max(t.column(ys)) - Math.min(t.column(ys))) / 100
-    fn
-    fn-plot = from-list.function-plot(fn)
-    # wrap the xs in a list, and fn in a row-consuming fn
-    s-num = regression-model-S(t, [list: xs], ys, {(r): fn(r[xs])})
-    r-sqr-num = Stats.r-squared(t.column(xs), t.column(ys), fn)
-    chart = render-charts([list: scatter, fn-plot]).width(600).height(400)
-      .title(make-lr-title(fn, r-sqr-num, s-num))
-      .x-axis(xs)
-      .y-axis(ys)
-      .y-min(Math.min(t.column(ys)) - padding)
-    img = display-chart(chart)
-    title = make-title([list:"", ys, "vs.", xs])
-    above(title, add-margin(img))
-  end
+fun scatter-lr-plot(xs, ys, fn) block:
+  
+  scatter = from-list.scatter-plot(xs, ys)
+  padding = (Math.max(ys) - Math.min(ys)) / 100
+  fn-plot = from-list.function-plot(fn)
+  # wrap the xs in a list, and fn in a row-consuming fn
+  chart = render-charts([list: scatter, fn-plot]).width(600).height(400)
+    .title("")
+    .x-axis("x")
+    .y-axis("y")
+    .y-min(Math.min(ys) - padding)
+  img = Core.display-chart(chart)
+  title = text("", 20, "black")
+  above(title, Core.add-margin(img))
 end
