@@ -140,7 +140,7 @@ end
 
 #num-random-seed(0)
 
-#|
+
 
 random-rectangles     
 clustered-rectangles  
@@ -170,25 +170,27 @@ mu-clustered
 mu-stratified
 mu-systematic
 
-(mu-simple     / 7.50) - 1
-(mu-clustered  / 7.50) - 1
-(mu-stratified / 7.50) - 1
-(mu-systematic / 7.50) - 1
+#(mu-simple     / 7.50) - 1
+#(mu-clustered  / 7.50) - 1
+#(mu-stratified / 7.50) - 1
+#(mu-systematic / 7.50) - 1
 
 list-histogram(simple-xbars,1)
 list-histogram(clustered-xbars,1)
 list-histogram(stratified-xbars,1)
 list-histogram(systematic-xbars,1)
 
-#|
+
+
+
 A     = get-column(master-table, "area")
 P     = get-column(master-table, "perimeter")
 
 A-bar = list-mean(A)
 P-bar = list-mean(P)
 
-s-A   = stdDev(A)
-s-P   = stdDev(P)
+s-A   = list-stdev(A)
+s-P   = list-stdev(P)
 
 z-A   = z-scores(A)
 z-P   = z-scores(P) 
@@ -202,10 +204,6 @@ r
 m
 b
 simple-scatter-plot(width-height-table, "area", "perimeter")
-
-|#
-
-|#
 
 
 
